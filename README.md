@@ -98,7 +98,7 @@ docker-elk 的主要目标是让 Elastic Stack 尽可能容易上手。它**不�
 
 ```sh
 # 克隆仓库
-git clone https://gitee.com/your-username/moer-elk.git
+git clone https://gitee.com/moerjiaoyu/moer-elk.git
 
 # 初始化用户和角色
 docker compose up setup

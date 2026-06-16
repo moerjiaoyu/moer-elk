@@ -131,7 +131,7 @@ instructions from the [documentation][desktop-filesharing] to add more locations
 Clone this repository onto the Docker host that will run the stack:
 
 ```sh
-git clone https://gitee.com/your-username/moer-elk.git
+git clone https://gitee.com/moerjiaoyu/moer-elk.git
 ```
 
 Then, initialize the Elasticsearch users and groups required by docker-elk:
@@ -295,7 +295,7 @@ You can revert to a basic license from the [License Management][license-mngmt] p
 
 ### How to scale out the Elasticsearch cluster
 
-Follow the instructions from the Wiki: [Scaling out Elasticsearch](https://gitee.com/your-username/moer-elk/wiki/Elasticsearch-cluster)
+Follow the instructions from the Wiki: [Scaling out Elasticsearch](https://gitee.com/moerjiaoyu/moer-elk/wiki/Elasticsearch-cluster)
 
 ### How to re-execute the setup
 
