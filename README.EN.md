@@ -16,6 +16,19 @@ Based on the [official Docker images][elastic-docker] from Elastic:
 
 ---
 
+## 🌐 Language Switch / 语言切换
+
+<div align="center">
+
+| Language / 语言 | Documentation / 文档 |
+|:--------------:|:------------------:|
+| 🇨🇳 Chinese | [View Chinese Documentation](./README.md) |
+| 🇬🇧 English | **Current Document** |
+
+</div>
+
+---
+
 ## tl;dr
 
 ```sh

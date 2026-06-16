@@ -16,6 +16,19 @@
 
 ---
 
+## 🌐 语言切换 / Language Switch
+
+<div align="center">
+
+| 语言 / Language | 文档 / Documentation |
+|:--------------:|:------------------:|
+| 🇨🇳 中文 | **当前文档** |
+| 🇬🇧 English | [查看英文文档](./README.EN.md) |
+
+</div>
+
+---
+
 ## ⚡ 快速开始
 
 ```sh
