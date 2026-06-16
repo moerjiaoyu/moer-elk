@@ -1,0 +1,37 @@
+# ============================================
+# Elasticsearch Configuration File
+# 官方配置文档: https://www.elastic.co/guide/en/elasticsearch/reference/current/settings.html
+# ============================================
+
+# ------------------------------
+# 集群配置
+# ------------------------------
+
+# 集群名称 (同一集群的节点必须使用相同名称)
+cluster.name: moer
+
+# ------------------------------
+# 网络配置
+# ------------------------------
+
+# 绑定地址 (0.0.0.0 允许外部访问)
+network.host: 0.0.0.0
+
+# ------------------------------
+# 许可证与安全配置
+# ------------------------------
+
+# 许可证类型: trial (试用版，含30天高级功能) 或 basic (基础版，永久免费)
+# 试用到期后会自动降级为 basic 版
+xpack.license.self_generated.type: trial
+
+# 启用安全功能 (用户认证、授权等)
+xpack.security.enabled: true
+
+# ------------------------------
+# 单节点模式配置 (开发环境)
+# ------------------------------
+# 在 docker-compose.yml 中通过环境变量设置:
+#   discovery.type: single-node
+# 此设置禁用生产模式检查，仅适用于开发和测试环境
+# 生产环境应配置真正的集群: https://www.elastic.co/guide/en/elasticsearch/reference/current/docker.html#docker-compose-file

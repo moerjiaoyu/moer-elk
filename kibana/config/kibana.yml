@@ -1,0 +1,120 @@
+# ============================================
+# Kibana Configuration File
+# 官方配置文档: https://www.elastic.co/guide/en/kibana/current/settings.html
+# ============================================
+
+# ------------------------------
+# 基础配置
+# ------------------------------
+
+# Kibana 服务名称
+server.name: kibana
+
+# 绑定地址 (0.0.0.0 允许外部访问)
+server.host: 0.0.0.0
+
+# Elasticsearch 连接地址
+elasticsearch.hosts: [ http://elasticsearch:9200 ]
+
+# ------------------------------
+# 监控配置
+# ------------------------------
+
+# 启用 Elasticsearch 容器监控
+monitoring.ui.container.elasticsearch.enabled: true
+
+# 启用 Logstash 容器监控
+monitoring.ui.container.logstash.enabled: true
+
+# ------------------------------
+# 安全配置
+# ------------------------------
+
+# Kibana 系统用户 (用于连接 Elasticsearch)
+elasticsearch.username: kibana_system
+elasticsearch.password: ${KIBANA_SYSTEM_PASSWORD}
+
+# ------------------------------
+# 加密密钥配置 (推荐但可选)
+# ------------------------------
+# 生成命令:
+#   docker compose up kibana-genkeys
+# 或
+#   openssl rand -hex 32
+# 文档: https://www.elastic.co/docs/deploy-manage/security/self-setup
+#
+#xpack.security.encryptionKey:
+#xpack.encryptedSavedObjects.encryptionKey:
+#xpack.reporting.encryptionKey:
+
+# ------------------------------
+# Fleet 配置 (如需使用 Fleet 请取消注释并配置)
+# ------------------------------
+# Fleet 是 Elastic 的统一代理管理工具
+# 文档: https://www.elastic.co/docs/reference/kibana/configuration-reference/fleet-settings
+#
+#xpack.fleet.agents.fleet_server.hosts: [ http://fleet-server:8220 ]
+#
+#xpack.fleet.outputs:
+#  - id: fleet-default-output
+#    name: default
+#    type: elasticsearch
+#    hosts: [ http://elasticsearch:9200 ]
+#    is_default: true
+#    is_default_monitoring: true
+#
+#xpack.fleet.packages:
+#  - name: fleet_server
+#    version: latest
+#  - name: system
+#    version: latest
+#  - name: elastic_agent
+#    version: latest
+#  - name: docker
+#    version: latest
+#  - name: apm
+#    version: latest
+#
+#xpack.fleet.agentPolicies:
+#  - name: Fleet Server Policy
+#    id: fleet-server-policy
+#    description: Static agent policy for Fleet Server
+#    monitoring_enabled:
+#      - logs
+#      - metrics
+#    package_policies:
+#      - name: fleet_server-1
+#        package:
+#          name: fleet_server
+#      - name: system-1
+#        package:
+#          name: system
+#      - name: elastic_agent-1
+#        package:
+#          name: elastic_agent
+#      - name: docker-1
+#        package:
+#          name: docker
+#  - name: Agent Policy APM Server
+#    id: agent-policy-apm-server
+#    description: Static agent policy for the APM Server integration
+#    monitoring_enabled:
+#      - logs
+#      - metrics
+#    package_policies:
+#      - name: system-1
+#        package:
+#          name: system
+#      - name: elastic_agent-1
+#        package:
+#          name: elastic_agent
+#      - name: apm-1
+#        package:
+#          name: apm
+#        inputs:
+#          - type: apm
+#            vars:
+#              - name: host
+#                value: 0.0.0.0:8200
+#              - name: url
+#                value: http://apm-server:8200

@@ -1,0 +1,146 @@
+# ============================================
+# Docker Compose Configuration for ELK Stack
+# 官方文档: https://docs.docker.com/compose/compose-file/
+# ============================================
+
+services:
+  # ------------------------------
+  # Setup Service (初始化服务)
+  # ------------------------------
+  # 一次性初始化服务，负责:
+  #   1. 创建 Elasticsearch 用户
+  #   2. 设置用户密码
+  #   3. 创建自定义角色
+  #
+  # 运行方式: docker compose up setup
+  # 注意: 仅需在首次启动时运行一次
+  setup:
+    profiles:
+      - setup                    # 属于 setup 配置文件，默认不启动
+    build:
+      context: setup/            # Dockerfile 所在目录
+      args:
+        ELASTIC_VERSION: ${ELASTIC_VERSION}  # 传递 Elastic 版本参数
+    init: true                   # 使用 init 进程管理信号
+    volumes:
+      - ./setup/entrypoint.sh:/entrypoint.sh:ro,Z  # 入口脚本 (只读)
+      - ./setup/lib.sh:/lib.sh:ro,Z               # 工具函数库 (只读)
+      - ./setup/roles:/roles:ro,Z                 # 角色定义目录 (只读)
+    environment:
+      # 从 .env 文件读取密码配置
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:-}
+      LOGSTASH_INTERNAL_PASSWORD: ${LOGSTASH_INTERNAL_PASSWORD:-}
+      KIBANA_SYSTEM_PASSWORD: ${KIBANA_SYSTEM_PASSWORD:-}
+      METRICBEAT_INTERNAL_PASSWORD: ${METRICBEAT_INTERNAL_PASSWORD:-}
+      FILEBEAT_INTERNAL_PASSWORD: ${FILEBEAT_INTERNAL_PASSWORD:-}
+      HEARTBEAT_INTERNAL_PASSWORD: ${HEARTBEAT_INTERNAL_PASSWORD:-}
+      MONITORING_INTERNAL_PASSWORD: ${MONITORING_INTERNAL_PASSWORD:-}
+      BEATS_SYSTEM_PASSWORD: ${BEATS_SYSTEM_PASSWORD:-}
+    network_mode: service:elasticsearch  # 共享 elasticsearch 网络命名空间
+    depends_on:
+      - elasticsearch                    # 依赖 elasticsearch 服务
+
+  # ------------------------------
+  # Kibana Genkeys Service (密钥生成)
+  # ------------------------------
+  # 一次性服务，用于生成 Kibana 加密密钥
+  #
+  # 运行方式: docker compose up kibana-genkeys
+  kibana-genkeys:
+    profiles:
+      - setup                    # 属于 setup 配置文件，默认不启动
+    build:
+      context: kibana/           # 使用 kibana 的 Dockerfile
+      args:
+        ELASTIC_VERSION: ${ELASTIC_VERSION}
+    command:
+      - bin/kibana-encryption-keys
+      - generate
+    network_mode: none           # 不需要网络连接
+
+  # ------------------------------
+  # Elasticsearch Service
+  # ------------------------------
+  # 分布式搜索和分析引擎
+  # 官方文档: https://www.elastic.co/guide/en/elasticsearch/reference/current/index.html
+  elasticsearch:
+    build:
+      context: elasticsearch/    # Dockerfile 所在目录
+      args:
+        ELASTIC_VERSION: ${ELASTIC_VERSION}
+    volumes:
+      - ./elasticsearch/config/elasticsearch.yml:/usr/share/elasticsearch/config/elasticsearch.yml:ro,Z  # 配置文件
+      - elasticsearch:/usr/share/elasticsearch/data:Z  # 数据持久化卷
+    ports:
+      - 9200:9200  # HTTP API 端口
+      - 9300:9300  # TCP 传输端口 (集群通信)
+    environment:
+      node.name: elasticsearch   # 节点名称
+      ES_JAVA_OPTS: -Xms512m -Xmx512m  # JVM 堆内存设置 (根据实际环境调整)
+      ELASTIC_PASSWORD: ${ELASTIC_PASSWORD:-}  # 初始超级用户密码
+      discovery.type: single-node  # 单节点模式 (开发环境)
+    networks:
+      - elk                       # 连接到 elk 网络
+    restart: unless-stopped       # 除非手动停止，否则自动重启
+
+  # ------------------------------
+  # Logstash Service
+  # ------------------------------
+  # 数据收集、处理和转发管道
+  # 官方文档: https://www.elastic.co/guide/en/logstash/current/index.html
+  logstash:
+    build:
+      context: logstash/         # Dockerfile 所在目录
+      args:
+        ELASTIC_VERSION: ${ELASTIC_VERSION}
+    volumes:
+      - ./logstash/config/logstash.yml:/usr/share/logstash/config/logstash.yml:ro,Z  # 配置文件
+      - ./logstash/pipeline:/usr/share/logstash/pipeline:ro,Z                        # 管道配置目录
+    ports:
+      - 5044:5044        # Beats 输入端口
+      - 50000:50000/tcp  # TCP 输入端口
+      - 50000:50000/udp  # UDP 输入端口
+      - 9600:9600        # 监控 API 端口
+    environment:
+      LS_JAVA_OPTS: -Xms256m -Xmx256m  # JVM 堆内存设置
+      LOGSTASH_INTERNAL_PASSWORD: ${LOGSTASH_INTERNAL_PASSWORD:-}  # Elasticsearch 认证密码
+    networks:
+      - elk                       # 连接到 elk 网络
+    depends_on:
+      - elasticsearch             # 依赖 elasticsearch 服务
+    restart: unless-stopped       # 除非手动停止，否则自动重启
+
+  # ------------------------------
+  # Kibana Service
+  # ------------------------------
+  # 数据可视化和分析平台
+  # 官方文档: https://www.elastic.co/guide/en/kibana/current/index.html
+  kibana:
+    build:
+      context: kibana/           # Dockerfile 所在目录
+      args:
+        ELASTIC_VERSION: ${ELASTIC_VERSION}
+    volumes:
+      - ./kibana/config/kibana.yml:/usr/share/kibana/config/kibana.yml:ro,Z  # 配置文件
+    ports:
+      - 5601:5601                # Web UI 端口
+    environment:
+      KIBANA_SYSTEM_PASSWORD: ${KIBANA_SYSTEM_PASSWORD:-}  # Elasticsearch 认证密码
+    networks:
+      - elk                       # 连接到 elk 网络
+    depends_on:
+      - elasticsearch             # 依赖 elasticsearch 服务
+    restart: unless-stopped       # 除非手动停止，否则自动重启
+
+# ------------------------------
+# Networks (网络配置)
+# ------------------------------
+networks:
+  elk:
+    driver: bridge               # 使用 bridge 网络驱动
+
+# ------------------------------
+# Volumes (数据卷配置)
+# ------------------------------
+volumes:
+  elasticsearch:                 # Elasticsearch 数据持久化卷
